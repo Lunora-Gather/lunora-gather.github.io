@@ -305,6 +305,11 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
+    document.body.classList.toggle('entry-active', showEntry);
+    return () => document.body.classList.remove('entry-active');
+  }, [showEntry]);
+
+  useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.lang, lang);
     document.documentElement.lang = lang;
   }, [lang]);
@@ -374,17 +379,23 @@ export default function App() {
   return (
     <div style={{ position: 'relative', minHeight: '100vh', paddingBottom: '80px' }}>
       {showEntry && (
-        <div className={`portal-entry-screen ${entryFadeOut ? 'fade-out' : ''}`}>
+        <div
+          className={`portal-entry-screen ${entryFadeOut ? 'fade-out' : ''}`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="entry-title"
+          aria-describedby="entry-tagline"
+        >
           <div className="entry-card">
             <div className="logo-container">
               <div className="logo-glow-ring" />
               <ZymLogo size={44} className="animate-float" />
             </div>
             <span className="entry-kicker">Unified Indie Portal</span>
-            <h1 className="entry-title">LUNORA</h1>
+            <h1 className="entry-title" id="entry-title">LUNORA</h1>
             <div className="entry-divider" />
-            <p className="entry-tagline">{text.heroTagline}</p>
-            <button className="entry-btn" onClick={handleEnter}>{text.enterBtn}</button>
+            <p className="entry-tagline" id="entry-tagline">{text.heroTagline}</p>
+            <button className="entry-btn" onClick={handleEnter} autoFocus>{text.enterBtn}</button>
           </div>
         </div>
       )}
