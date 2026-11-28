@@ -1,0 +1,45 @@
+"""Check the built directory on the macOS release runner."""
+
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.safari.service import Service
+from selenium.webdriver.support.ui import WebDriverWait
+
+
+def verify(driver):
+    driver.get("http://127.0.0.1:4173/")
+    wait = WebDriverWait(driver, 15)
+    links = (By.CSS_SELECTOR, "a.game-launch-btn")
+    favorite = (By.CSS_SELECTOR, ".favorite-btn")
+    entries = wait.until(lambda page: page.find_elements(*links))
+    views = driver.find_elements(By.CSS_SELECTOR, ".library-views button")
+    urls = [entry.get_attribute("href") for entry in entries]
+    assert len(urls) == len(set(urls)) and all(url.startswith("https://") for url in urls)
+
+    search = driver.find_element(By.CSS_SELECTOR, ".search-input")
+    search.send_keys("2048")
+    wait.until(lambda page: len(page.find_elements(*links)) == 1)
+    assert driver.find_element(*links).get_attribute("href").endswith("/2048/")
+    driver.find_element(*favorite).click()
+    driver.find_element(By.CSS_SELECTOR, ".clear-search").click()
+    views[1].click()
+    wait.until(lambda page: len(page.find_elements(*links)) == 1)
+    assert driver.find_element(*links).get_attribute("href").endswith("/2048/")
+    driver.find_element(*favorite).click()
+    driver.find_element(By.CSS_SELECTOR, "main .glass button").click()
+    wait.until(lambda page: len(page.find_elements(*links)) == len(entries))
+    assert driver.switch_to.active_element == views[0]
+
+    shell = driver.find_element(By.CSS_SELECTOR, ".portal-shell")
+    old_theme = shell.get_attribute("data-theme")
+    driver.find_element(By.CSS_SELECTOR, ".header-actions button").click()
+    wait.until(lambda _: shell.get_attribute("data-theme") != old_theme)
+    driver.refresh()
+    wait.until(lambda page: page.find_elements(*links))
+    assert driver.find_element(By.CSS_SELECTOR, ".portal-shell").get_attribute("data-theme") != old_theme
+    print(f"Safari {driver.capabilities['browserVersion']}: {len(entries)} game links, search, favorites and theme passed")
+
+
+if __name__ == "__main__":
+    with webdriver.Safari(service=Service(executable_path="/usr/bin/safaridriver")) as safari:
+        verify(safari)

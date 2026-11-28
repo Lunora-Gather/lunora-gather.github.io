@@ -22,7 +22,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: macos-15
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -38,7 +39,19 @@ jobs:
         
       - name: Build
         run: npm run build
-        
+
+      - name: Verify production build in native Safari
+        run: |
+          sudo /usr/bin/safaridriver --enable
+          python3 -m venv "$RUNNER_TEMP/safari-venv"
+          python="$RUNNER_TEMP/safari-venv/bin/python"
+          "$python" -m pip install --disable-pip-version-check selenium==4.54.0
+          "$python" -m http.server 4173 --bind 127.0.0.1 --directory dist &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
+          "$python" tests/safari_smoke.py
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

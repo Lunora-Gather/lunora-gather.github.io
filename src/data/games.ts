@@ -1,7 +1,10 @@
+import type { Lang } from './i18n';
+
 export type GameStatus = 'playable' | 'coming-soon';
 
 export interface Game {
   id: string;
+  hook: Record<Lang, string>;
   title: string;
   chineseTitle?: string;
   chineseTitleTraditional?: string;
@@ -21,6 +24,7 @@ export interface Game {
 export const GAMES_DATA: Game[] = [
   {
     id: 'summit-spark',
+    hook: { 'zh-CN': '攀墙刷新通关纪录', 'zh-TW': '攀牆刷新通關紀錄', en: 'Race the clock' },
     title: 'Summit Spark',
     chineseTitle: '山巅微光',
     chineseTitleTraditional: '山巔微光',
@@ -32,12 +36,13 @@ export const GAMES_DATA: Game[] = [
     descriptionEn: 'An original high-precision platformer prototype. Features jumping, dashing, wall climbing, room PB timers, ghost runs, and movement tuning.',
     tech: ['HTML5 Canvas', 'Vanilla JS', 'Physics'],
     prodUrl: 'https://lunora-gather.github.io/summit-spark/',
-    devUrl: 'http://localhost:3000/summit-spark/',
+    devUrl: 'http://127.0.0.1:4173/',
     accentColor: '#0ea5e9',
     status: 'playable'
   },
   {
     id: 'YunShenChu',
+    hook: { 'zh-CN': '追踪云端异常信号', 'zh-TW': '追蹤雲端異常訊號', en: 'Trace signals' },
     title: 'The Deep Cloud',
     chineseTitle: '云深处',
     chineseTitleTraditional: '雲深處',
@@ -55,6 +60,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'astra-voxel-ark',
+    hook: { 'zh-CN': '用方块搭建浮岛', 'zh-TW': '用方塊搭建浮島', en: 'Build sky islands' },
     title: 'Astra Voxel Ark',
     chineseTitle: '星野方舟',
     chineseTitleTraditional: '星野方舟',
@@ -72,6 +78,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'sudoku-game',
+    hook: { 'zh-CN': '推算每格的数字', 'zh-TW': '推算每格的數字', en: 'Solve the grid' },
     title: 'sudoku',
     chineseTitle: '数独',
     chineseTitleTraditional: '數獨',
@@ -83,12 +90,13 @@ export const GAMES_DATA: Game[] = [
     descriptionEn: 'A professional-grade Sudoku platform. Supports Classic 9x9, Jigsaw, and Diagonal modes, with bitmask solvers, infinite undo, and local saves.',
     tech: ['React 19', 'TypeScript', 'CSS Grid'],
     prodUrl: 'https://lunora-gather.github.io/sudoku-game/',
-    devUrl: 'http://localhost:3001',
+    devUrl: 'http://127.0.0.1:5173/sudoku-game/',
     accentColor: '#f59e0b',
     status: 'playable'
   },
   {
     id: 'minesweeper-game',
+    hook: { 'zh-CN': '根据数字标出地雷', 'zh-TW': '根據數字標出地雷', en: 'Mark the mines' },
     title: 'minesweeper',
     chineseTitle: '扫雷',
     chineseTitleTraditional: '掃雷',
@@ -106,6 +114,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'crateveil',
+    hook: { 'zh-CN': '把箱子推到目标格', 'zh-TW': '把箱子推到目標格', en: 'Line up crates' },
     title: 'crateveil',
     chineseTitle: '推箱子',
     chineseTitleTraditional: '推箱子',
@@ -117,12 +126,13 @@ export const GAMES_DATA: Game[] = [
     descriptionEn: 'A retro-futuristic terminal Sokoban game. Push crates, reveal the maze, connect the terminal. Features CRT scanlines and synthesized Web Audio API.',
     tech: ['HTML5', 'CSS3', 'JS ES6', 'Web Audio API'],
     prodUrl: 'https://lunora-gather.github.io/crateveil/',
-    devUrl: 'http://localhost:5175',
+    devUrl: 'http://localhost:5173/crateveil/',
     accentColor: '#14b8a6',
     status: 'playable'
   },
   {
     id: '2048',
+    hook: { 'zh-CN': '滑动合并相同数字', 'zh-TW': '滑動合併相同數字', en: 'Merge tiles' },
     title: '2048',
     category: '经典解谜',
     categoryEn: 'Puzzle',
@@ -138,6 +148,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'LastArchive',
+    hook: { 'zh-CN': '经营末日避难所', 'zh-TW': '經營末日避難所', en: 'Run a shelter' },
     title: 'Last Archive',
     chineseTitle: '最后档案城',
     chineseTitleTraditional: '最後檔案城',
@@ -148,13 +159,14 @@ export const GAMES_DATA: Game[] = [
     descriptionTraditional: '末世避難所經營與 AI 敘事沙盒。在災難後的廢墟中建設城鎮、分派工作、平息危機，並在殘存的人類記憶中進行抉擇，引導人類文明走向不同的終局。',
     descriptionEn: 'A post-apocalyptic shelter simulation and AI narrative sandbox. Manage resources, assign jobs, resolve crises, and make decisions on human memories to guide civilization\'s fate.',
     tech: ['.NET 8.0', 'C#', 'Web UI', 'AI Engine'],
-    prodUrl: 'https://huggingface.co/spaces/Jiehu-Claire/last-archive',
+    prodUrl: 'https://jiehu-claire-last-archive.hf.space/',
     devUrl: 'http://localhost:8080',
     accentColor: '#f97316',
     status: 'playable'
   },
   {
     id: 'Praesidium',
+    hook: { 'zh-CN': '建造防御塔迎敌', 'zh-TW': '建造防禦塔迎敵', en: 'Repel waves' },
     title: 'Praesidium',
     chineseTitle: '守望',
     chineseTitleTraditional: '守望',
@@ -172,6 +184,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'Imperium-Aeternum',
+    hook: { 'zh-CN': '颁布法令治理帝国', 'zh-TW': '頒布法令治理帝國', en: 'Rule an empire' },
     title: 'Imperium Aeternum',
     chineseTitle: '永恒帝国',
     chineseTitleTraditional: '永恆帝國',
@@ -189,6 +202,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'LionCityWhispers',
+    hook: { 'zh-CN': '寻回并修复文物', 'zh-TW': '尋回並修復文物', en: 'Restore relics' },
     title: 'Lion City Whispers',
     chineseTitle: '狮城秘语',
     chineseTitleTraditional: '獅城秘語',
@@ -200,20 +214,21 @@ export const GAMES_DATA: Game[] = [
     descriptionEn: 'An immersive narrative puzzle game. Travel between the Singapore River and the spiritual realm to restore ancient relics for your museum curation.',
     tech: ['Next.js Pages', 'React 19', 'Phaser 4'],
     prodUrl: 'https://lunora-gather.github.io/LionCityWhispers/',
-    devUrl: 'http://localhost:3000',
+    devUrl: 'http://127.0.0.1:3019/',
     accentColor: '#06b6d4',
-    status: 'coming-soon'
+    status: 'playable'
   },
   {
     id: 'echo-string-genesis-prototype',
+    hook: { 'zh-CN': '组合词缀触发反应', 'zh-TW': '組合詞綴觸發反應', en: 'Combine affixes' },
     title: 'Echo-String: Genesis Prototype',
-    chineseTitle: '语弦生态：断句庭院灰盒原型',
-    chineseTitleTraditional: '語弦生態：斷句庭院灰盒原型',
+    chineseTitle: '语弦生态：断句庭院',
+    chineseTitleTraditional: '語弦生態：斷句庭院',
     category: '语义解谜',
     categoryEn: 'Semantic Puzzle',
     difficulty: 3,
-    description: '《语弦生态：创世纪》的可玩网页原型。通过扫描对象、剥离词缀、注入槽位，配合温度、介质与力场触发蒸汽爆发、破裂窗口等组合反应，挑战残章守卫。',
-    descriptionTraditional: '《語弦生態：創世紀》的可玩網頁原型。透過掃描物件、剝離詞綴、注入槽位，配合溫度、介質與力場觸發蒸汽爆發、破裂窗口等組合反應，挑戰殘章守衛。',
+    description: '《语弦生态：创世纪》的断句庭院灰盒原型。通过扫描对象、剥离词缀、注入槽位，配合温度、介质与力场触发蒸汽爆发、破裂窗口等组合反应，挑战残章守卫。',
+    descriptionTraditional: '《語弦生態：創世紀》的斷句庭院灰盒原型。透過掃描物件、剝離詞綴、注入槽位，配合溫度、介質與力場觸發蒸汽爆發、破裂窗口等組合反應，挑戰殘章守衛。',
     descriptionEn: 'A playable web prototype of Echo-String: Genesis. Scan objects, extract affixes, and inject them into semantic slots, combining thermal and field reactions to solve puzzles and defeat guards.',
     tech: ['HTML5', 'CSS3', 'JS ES6'],
     prodUrl: 'https://lunora-gather.github.io/echo-string-genesis-prototype/',
@@ -223,6 +238,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'Overlogic',
+    hook: { 'zh-CN': '写规则指挥机器人', 'zh-TW': '寫規則指揮機器人', en: 'Code a battle bot' },
     title: 'Overlogic',
     chineseTitle: 'Overlogic',
     chineseTitleTraditional: 'Overlogic',
@@ -234,16 +250,26 @@ export const GAMES_DATA: Game[] = [
     descriptionEn: 'A 2D top-down auto-combat roguelike strategy game. Custom-program a combat brain for your robot with prioritized rules, run simulated battles, and refine the rule stack.',
     tech: ['HTML5', 'CSS3', 'ES Modules'],
     prodUrl: 'https://lunora-gather.github.io/Overlogic/',
-    devUrl: 'http://localhost:3000/',
+    devUrl: 'http://127.0.0.1:8766/',
     accentColor: '#00d2ff',
     status: 'playable'
   }
 ];
 
+function isWebAddress(address: string): boolean {
+  try {
+    const { protocol } = new URL(address);
+    return protocol === 'https:' || protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 const validateGameCatalog = (games: Game[]) => {
   const ids = new Set<string>();
 
   games.forEach(game => {
+    if (!game.id.trim()) throw new Error('Missing game id');
     if (ids.has(game.id)) throw new Error(`Duplicate game id: ${game.id}`);
     ids.add(game.id);
 
@@ -252,14 +278,14 @@ const validateGameCatalog = (games: Game[]) => {
     if (!game.description.trim() || !game.descriptionTraditional.trim() || !game.descriptionEn.trim()) {
       throw new Error(`Missing localized description for game: ${game.id}`);
     }
-    if (game.difficulty < 1 || game.difficulty > 5) throw new Error(`Invalid difficulty for game: ${game.id}`);
+    if (!game.hook['zh-CN'].trim() || !game.hook['zh-TW'].trim() || !game.hook.en.trim()) {
+      throw new Error(`Missing localized hook for game: ${game.id}`);
+    }
+    if (!Number.isInteger(game.difficulty) || game.difficulty < 1 || game.difficulty > 5) throw new Error(`Invalid difficulty for game: ${game.id}`);
     if (!/^#[0-9a-f]{6}$/i.test(game.accentColor)) throw new Error(`Invalid accent color for game: ${game.id}`);
     if (game.status === 'playable' && !game.prodUrl.trim()) throw new Error(`Playable game has no production URL: ${game.id}`);
 
-    try {
-      if (game.prodUrl) new URL(game.prodUrl);
-      new URL(game.devUrl);
-    } catch {
+    if (!isWebAddress(game.devUrl) || (game.prodUrl && !isWebAddress(game.prodUrl))) {
       throw new Error(`Invalid URL for game: ${game.id}`);
     }
   });
@@ -268,10 +294,6 @@ const validateGameCatalog = (games: Game[]) => {
 validateGameCatalog(GAMES_DATA);
 
 export const CATEGORIES = ['全部', ...Array.from(new Set(GAMES_DATA.map(game => game.category)))];
-
-export const DEFAULT_CUSTOM_PORTS = Object.fromEntries(
-  GAMES_DATA.map(game => [game.id, game.devUrl])
-) as Record<string, string>;
 
 export const getGameDisplayTitle = (game: Game, lang: 'zh-CN' | 'zh-TW' | 'en' = 'zh-CN') => {
   if (lang === 'en') return game.title;
