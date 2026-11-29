@@ -257,14 +257,13 @@ h1, h2, h3, h4 {
 .catalog-masthead {
   position: relative;
   isolation: isolate;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  display: grid;
+  justify-items: start;
   align-content: center;
-  gap: 4px 22px;
+  gap: 6px;
   min-height: 94px;
   margin: 12px 0;
-  padding: 12px min(36%, 420px) 12px 2px;
+  padding: 8px min(36%, 420px) 8px 2px;
 }
 .catalog-masthead::before {
   content: '';
@@ -279,11 +278,16 @@ h1, h2, h3, h4 {
   mask-composite: intersect;
 }
 .catalog-masthead h1 {
-  color: var(--text-primary);
-  font-family: 'Baskerville', 'Songti SC', 'Songti TC', 'Noto Serif CJK SC', serif;
-  font-size: clamp(24px, 2.4vw, 32px);
-  font-weight: 500;
-  line-height: 1.25;
+  color: color-mix(in srgb, var(--text-primary) 82%, var(--text-secondary));
+  font-family: 'Baskerville', 'Kaiti SC', 'Kaiti TC', 'KaiTi', 'Songti SC', 'Songti TC', 'Noto Serif CJK SC', serif;
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: .14em;
+}
+.catalog-masthead h1:lang(en) {
+  font-style: italic;
+  letter-spacing: .015em;
 }
 .catalog-meta {
   display: flex;
@@ -368,6 +372,26 @@ h1, h2, h3, h4 {
   transform: translateY(-50%);
   color: var(--text-secondary);
   pointer-events: none;
+}
+.category-select:focus {
+  outline: none;
+}
+/* WebKit can match :focus-visible even after a pointer opens its native picker. */
+.category-select:focus-visible:not([data-pointer-focus]) + svg {
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+  border-radius: 4px;
+  background: var(--text-secondary);
+  color: var(--control);
+}
+@media (forced-colors: active) {
+  .category-select:focus-visible:not([data-pointer-focus]) + svg {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
 
 .game-grid {
@@ -541,12 +565,7 @@ h1, h2, h3, h4 {
   .favorite-btn { margin-inline-end: 0; }
 }
 @media (max-width: 510px) {
-  .catalog-masthead {
-    display: grid;
-    justify-items: start;
-    gap: 3px;
-    padding-block: 8px;
-  }
+  .catalog-masthead { gap: 3px; }
   .catalog-masthead::before { background-size: auto 170%; background-position: 68% 40%; }
 }
 @media (min-width: 351px) and (max-width: 510px) {

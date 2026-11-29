@@ -15,7 +15,7 @@ export const CATEGORIES_MAP: Record<string, Record<Lang, string>> = {
 
 export const LOCALIZED_TEXTS = {
   'zh-CN': {
-    directory: '游戏目录',
+    directory: '月下漫游',
     categoryCount: (count: number) => `${count} 个分类`,
     gameDetails: '显示游戏详情',
     statsDuration: '时长',
@@ -62,7 +62,7 @@ export const LOCALIZED_TEXTS = {
     achCollectorDesc: '启动 5 款不同的游戏'
   },
   'zh-TW': {
-    directory: '遊戲目錄',
+    directory: '月下漫遊',
     categoryCount: (count: number) => `${count} 個分類`,
     gameDetails: '顯示遊戲詳情',
     statsDuration: '時長',
@@ -109,7 +109,7 @@ export const LOCALIZED_TEXTS = {
     achCollectorDesc: '啟動 5 款不同的遊戲'
   },
   en: {
-    directory: 'Game directory',
+    directory: 'Moonlit Arcade',
     categoryCount: (count: number) => `${count} genres`,
     gameDetails: 'Show game details',
     statsDuration: 'Duration',

@@ -3,7 +3,7 @@
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.safari.service import Service
-from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support.ui import Select, WebDriverWait
 
 
 def verify(driver):
@@ -15,6 +15,16 @@ def verify(driver):
     views = driver.find_elements(By.CSS_SELECTOR, ".library-views button")
     urls = [entry.get_attribute("href") for entry in entries]
     assert len(urls) == len(set(urls)) and all(url.startswith("https://") for url in urls)
+
+    assert driver.find_element(By.ID, "lobby-heading").text == "月下漫游"
+    picker = driver.find_element(By.CSS_SELECTOR, ".category-select")
+    genre = Select(picker)
+    genre.select_by_value("叙事探索")
+    wait.until(lambda page: len(page.find_elements(*links)) == 2)
+    assert genre.first_selected_option.text == "叙事探索"
+    assert picker.value_of_css_property("outline-style") == "none"
+    genre.select_by_index(0)
+    wait.until(lambda page: len(page.find_elements(*links)) == len(entries))
 
     search = driver.find_element(By.CSS_SELECTOR, ".search-input")
     search.send_keys("2048")

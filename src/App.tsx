@@ -165,6 +165,7 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(getInitialLang);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [activeCategory, setActiveCategory] = useState<string>('全部');
+  const [categoryPointerFocus, setCategoryPointerFocus] = useState(false);
   const [libraryView, setLibraryView] = useState<LibraryView>('all');
   const [showDetails, setShowDetails] = useState(() => localStorage.getItem(STORAGE_KEYS.gameDetails) === 'true');
   const [favoriteGameIds, setFavoriteGameIds] = useState<string[]>(() => getStoredStringArray(STORAGE_KEYS.favorites));
@@ -429,6 +430,10 @@ export default function App() {
           </div>
           <div className="category-picker">
             <select className="category-select" aria-label={text.categoryLabel} value={activeCategory}
+              data-pointer-focus={categoryPointerFocus || undefined}
+              onPointerDown={() => setCategoryPointerFocus(true)}
+              onKeyDown={() => setCategoryPointerFocus(false)}
+              onBlur={() => setCategoryPointerFocus(false)}
               onChange={event => setActiveCategory(event.target.value)}>
               {CATEGORIES.map(category => (
                 <option key={category} value={category}>{CATEGORIES_MAP[category]?.[lang] ?? category}</option>
