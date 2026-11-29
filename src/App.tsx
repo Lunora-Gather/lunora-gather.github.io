@@ -366,21 +366,19 @@ export default function App() {
         </div>
 
         <div className="header-actions" style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <div className="glass header-stats" style={{ display: 'flex', gap: 12, fontSize: 12, color: 'var(--text-secondary)', padding: '5px 12px', borderRadius: 20, alignItems: 'center', background: 'var(--bg-dark)', border: '1px solid var(--border-color)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }} title={text.statsDuration}>
-              <Clock size={12} style={{ color: 'var(--primary)' }} />
-              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 500 }}><PortalClock onAchievement={triggerAchievement} /></span>
-            </div>
-            <div style={{ width: 1, height: 10, background: 'var(--border-color)' }} />
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }} title={text.statsLaunches}>
-              <Flame size={12} style={{ color: 'var(--primary)' }} />
-              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 500 }}>{playedCount}</span>
-            </div>
-            <div style={{ width: 1, height: 10, background: 'var(--border-color)' }} />
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }} title={text.statsAchievements}>
-              <Trophy size={12} style={{ color: 'var(--primary)' }} />
-              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 500 }}>{unlockedAchievements.length}/{ACHIEVEMENT_IDS.length}</span>
-            </div>
+          <div className="header-stats">
+            <span title={text.statsDuration}>
+              <Clock size={12} aria-hidden="true" />
+              <PortalClock onAchievement={triggerAchievement} />
+            </span>
+            <span title={text.statsLaunches}>
+              <Flame size={12} aria-hidden="true" />
+              {playedCount}
+            </span>
+            <span title={text.statsAchievements}>
+              <Trophy size={12} aria-hidden="true" />
+              {unlockedAchievements.length}/{ACHIEVEMENT_IDS.length}
+            </span>
           </div>
 
           <button onClick={toggleTheme} className="btn btn-secondary" style={{ padding: '6px 10px', borderRadius: 4, display: 'flex' }} aria-label={theme === 'dark' ? text.switchToLight : text.switchToDark} title={theme === 'dark' ? text.switchToLight : text.switchToDark}>
@@ -405,11 +403,11 @@ export default function App() {
             </button>
             <button onClick={() => setLibraryView('favorites')} aria-pressed={libraryView === 'favorites'} className={`category-pill category-pill-icon ${libraryView === 'favorites' ? 'active' : ''}`}>
               <Heart size={12} fill={libraryView === 'favorites' ? 'currentColor' : 'none'} />
-              {text.favorites} <span className="pill-count">{favoriteGameIds.length}</span>
+              {text.favorites} {favoriteGameIds.length > 0 && <span className="pill-count">{favoriteGameIds.length}</span>}
             </button>
             <button onClick={() => setLibraryView('recent')} aria-pressed={libraryView === 'recent'} className={`category-pill category-pill-icon ${libraryView === 'recent' ? 'active' : ''}`}>
               <History size={12} />
-              {text.recentGames} <span className="pill-count">{recentGameIds.length}</span>
+              {text.recentGames} {recentGameIds.length > 0 && <span className="pill-count">{recentGameIds.length}</span>}
             </button>
           </div>
           <div className="search-box">

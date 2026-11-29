@@ -13,6 +13,7 @@ def verify(driver):
     favorite = (By.CSS_SELECTOR, ".favorite-btn")
     entries = wait.until(lambda page: page.find_elements(*links))
     views = driver.find_elements(By.CSS_SELECTOR, ".library-views button")
+    assert not driver.find_elements(By.CSS_SELECTOR, ".library-views .pill-count")
     urls = [entry.get_attribute("href") for entry in entries]
     assert len(urls) == len(set(urls)) and all(url.startswith("https://") for url in urls)
 
@@ -32,12 +33,14 @@ def verify(driver):
     assert driver.find_element(*links).get_attribute("href").endswith("/2048/")
     driver.find_element(*favorite).click()
     driver.find_element(By.CSS_SELECTOR, ".clear-search").click()
+    assert views[1].find_element(By.CLASS_NAME, "pill-count").text == "1"
     views[1].click()
     wait.until(lambda page: len(page.find_elements(*links)) == 1)
     assert driver.find_element(*links).get_attribute("href").endswith("/2048/")
     driver.find_element(*favorite).click()
     driver.find_element(By.CSS_SELECTOR, "main .glass button").click()
     wait.until(lambda page: len(page.find_elements(*links)) == len(entries))
+    assert not views[1].find_elements(By.CLASS_NAME, "pill-count")
     assert driver.switch_to.active_element == views[0]
 
     shell = driver.find_element(By.CSS_SELECTOR, ".portal-shell")
