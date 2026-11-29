@@ -395,11 +395,7 @@ export default function App() {
       <main className="catalog" id="games-lobby" aria-labelledby="lobby-heading">
         <div className="catalog-masthead">
           <h1 id="lobby-heading">{text.directory}</h1>
-          <div className="catalog-meta">
-            <span role="status">{text.filteredCount(filteredGames.length, GAMES_DATA.length)}</span>
-            <span className="catalog-category-count">{text.categoryCount(CATEGORIES.length - 1)}</span>
-            {isDevMode && <span className="dev-badge">DEV</span>}
-          </div>
+          {isDevMode && <span className="dev-badge">DEV</span>}
         </div>
 
         <div className="filter-toolbar">
@@ -443,6 +439,7 @@ export default function App() {
           </div>
         </div>
 
+        <span className="visually-hidden" role="status">{text.filteredCount(filteredGames.length, GAMES_DATA.length)}</span>
         {filteredGames.length === 0 ? (
           <div className="glass" style={{ padding: '64px 24px', borderRadius: 'var(--radius-md)', textAlign: 'center', color: 'var(--text-secondary)' }}>
             <p style={{ fontSize: 14 }}>{emptyMessage}</p>

@@ -257,19 +257,20 @@ h1, h2, h3, h4 {
 .catalog-masthead {
   position: relative;
   isolation: isolate;
-  display: grid;
-  justify-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   align-content: center;
-  gap: 6px;
-  min-height: 94px;
-  margin: 12px 0;
+  gap: 4px 10px;
+  min-height: 82px;
+  margin: 8px 0;
   padding: 8px min(36%, 420px) 8px 2px;
 }
 .catalog-masthead::before {
   content: '';
   position: absolute;
   inset: 0 0 0 auto;
-  width: min(44%, 420px);
+  width: min(44%, 370px);
   z-index: -1;
   pointer-events: none;
   background: var(--atlas-image) center 39% / cover no-repeat;
@@ -289,19 +290,13 @@ h1, h2, h3, h4 {
   font-style: italic;
   letter-spacing: .015em;
 }
-.catalog-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 7px;
-  font-size: 13px;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-.catalog-meta > span { white-space: nowrap; }
-.catalog-category-count::before {
-  content: '·';
-  margin-right: 7px;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Tiny DEV status indicator */
@@ -546,8 +541,7 @@ h1, h2, h3, h4 {
   .header-actions { gap: 6px !important; }
   .header-stats { display: none !important; }
   .catalog { padding: 0 14px 24px; }
-  .catalog-masthead { min-height: 72px; margin: 6px 0; }
-  .catalog-meta { font-size: 12px; }
+  .catalog-masthead { min-height: 62px; margin: 6px 0; }
   .filter-toolbar { grid-template-columns: minmax(0, 1fr) minmax(94px, 33%); gap: 6px 8px; margin-bottom: 10px; }
   .library-views { grid-column: 1 / -1; }
   .category-pill { min-height: 44px; padding-inline: 9px; white-space: nowrap; gap: 4px; }
@@ -565,7 +559,6 @@ h1, h2, h3, h4 {
   .favorite-btn { margin-inline-end: 0; }
 }
 @media (max-width: 510px) {
-  .catalog-masthead { gap: 3px; }
   .catalog-masthead::before { background-size: auto 170%; background-position: 68% 40%; }
 }
 @media (min-width: 351px) and (max-width: 510px) {
