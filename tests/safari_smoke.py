@@ -81,7 +81,36 @@ def verify(driver):
     assert driver.find_element(By.CSS_SELECTOR, ".play-again").get_attribute("href") == dirilend
     driver.find_element(By.CSS_SELECTOR, ".header-actions [aria-haspopup]").click()
     wait.until(lambda page: page.find_element(By.CSS_SELECTOR, "dialog[open] .settings-stats").is_displayed())
-    print(f"Safari {driver.capabilities['browserVersion']}: {len(entries)} game links, search, favorites, theme, history, replay link and stats passed")
+    wait.until(lambda page: page.execute_script("""
+        const dialog = document.querySelector('dialog[open]');
+        if (!dialog || dialog.getAnimations().length) return false;
+        const { left, right, top, bottom } = dialog.getBoundingClientRect();
+        return left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight
+            && Math.abs(left + right - innerWidth) < 20
+            && Math.abs(top + bottom - innerHeight) < 20;
+    """))
+    languages = driver.find_elements(By.CSS_SELECTOR, ".language-options button")
+    languages[2].click()
+    wait.until(lambda page: page.find_element(By.ID, "settings-title").text == "Settings")
+    languages[0].click()
+    switches = driver.find_elements(By.CSS_SELECTOR, "dialog .setting-toggle")
+    assert len(switches) == 4
+    switches[-1].click()
+    wait.until(lambda page: page.find_element(By.CSS_SELECTOR, ".address-link")).click()
+    fields = driver.find_elements(By.CSS_SELECTOR, ".address-field input")
+    assert len(fields) == len(entries)
+    fields[0].send_keys("0")
+    wait.until(lambda _: fields[0].get_attribute("aria-invalid") == "true")
+    fields[0].clear()
+    driver.find_element(By.CSS_SELECTOR, ".settings-heading .sheet-action:first-child").click()
+    wait.until(lambda page: page.find_element(By.CSS_SELECTOR, ".address-link").is_displayed())
+    switches[-1].click()
+    driver.find_element(By.CSS_SELECTOR, ".close-settings").click()
+    wait.until(lambda page: page.execute_script("""
+        return !document.querySelector('dialog[open]') &&
+            document.activeElement.matches('.header-actions [aria-haspopup]');
+    """))
+    print(f"Safari {driver.capabilities['browserVersion']}: {len(entries)} game links, search, favorites, theme, history, replay, settings, languages, addresses and focus passed")
 
 
 if __name__ == "__main__":

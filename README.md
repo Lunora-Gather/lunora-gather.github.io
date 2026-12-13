@@ -10,7 +10,7 @@ LUNORA 是一个用于聚合和展示独立网页游戏的导航门户网站。
 
 ### 1. 游戏目录 (Game Directory)
 
-[月下漫游](https://lunora-gather.github.io/) 的首屏收录了 [借向而行](https://lunora-gather.github.io/Dirilend/) 等 14 款游戏。搜索框随顶栏固定，主页提供上次启动游戏的快捷入口。时长、启动次数与成就统计放在设置内。
+[月下漫游](https://lunora-gather.github.io/) 的首屏收录了 [借向而行](https://lunora-gather.github.io/Dirilend/) 等 14 款游戏。搜索框随顶栏固定，主页提供上次启动游戏的快捷入口。设置中可切换明暗主题，查看停留时长、启动次数与成就。
 
 ### 2. 响应式游戏入口 (Responsive Game Links)
 
@@ -23,7 +23,7 @@ LUNORA 是一个用于聚合和展示独立网页游戏的导航门户网站。
 ### 4. 开发者配置与数据统计 (Developer Utilities & Stats)
 * **功能**：支持配置每个游戏在本地开发调试时的端口；实时统计页面驻留时长、启动游戏次数以及勋章成就。
 * **实现**：
-  * 在设置中启用开发者模式，可以填写游戏服务输出的完整地址或端口。自定义值保存在浏览器中，留空时使用默认地址。
+  * 在设置中开启开发者模式，进入「本地游戏地址」即可填写各游戏的完整地址或端口。自定义值保存在浏览器中，留空时使用默认地址。
   * 使用 `setInterval` 累加驻留秒数，并在触发特定节点时解锁成就（例如 novice / hardcore / collector 等 ID），数据持久化保存在 `localStorage` 中。
 
 ### 5. 收藏与最近游玩 (Favorites & Recent Games)

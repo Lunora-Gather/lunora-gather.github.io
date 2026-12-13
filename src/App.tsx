@@ -4,8 +4,6 @@ import {
   Settings,
   X,
   Trophy,
-  Clock,
-  Flame,
   Sun,
   Moon,
   Search,
@@ -23,6 +21,7 @@ import {
 import { CATEGORIES_MAP, LOCALIZED_TEXTS, type Lang, type LocalizedText } from './data/i18n';
 
 import { useLibrary } from './useLibrary';
+import { SettingsPanel } from './SettingsPanel';
 import { GameEntry } from './GameEntry';
 import { developmentUrl, readAddressOverrides } from './data/launch';
 
@@ -34,10 +33,6 @@ interface ZymLogoProps {
   color?: string;
   className?: string;
 }
-
-const LANGUAGES: { code: Lang; label: string }[] = [
-  { code: 'zh-CN', label: '简中' }, { code: 'zh-TW', label: '繁中' }, { code: 'en', label: 'EN' }
-];
 
 const ACHIEVEMENT_IDS: AchievementId[] = ['novice', 'hardcore', 'first-step', 'collector'];
 
@@ -174,7 +169,6 @@ export default function App() {
 
   const searchRef = useRef<HTMLInputElement>(null);
   const allGamesButton = useRef<HTMLButtonElement>(null);
-  const settingsRef = useRef<HTMLDialogElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
   const text = LOCALIZED_TEXTS[lang];
 
@@ -334,12 +328,6 @@ export default function App() {
   }, [showNotification]);
 
   useEffect(() => {
-    if (showSettings) settingsRef.current?.showModal();
-    document.body.classList.toggle('settings-active', showSettings);
-    return () => document.body.classList.remove('settings-active');
-  }, [showSettings]);
-
-  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || showSettings) return;
       const isSearchShortcut = (event.key === 'k' && (event.metaKey || event.ctrlKey)) || event.key === '/';
@@ -474,67 +462,13 @@ export default function App() {
         </footer>
       </main>
 
-      <dialog ref={settingsRef} className="glass settings-panel" aria-label={text.settingsTitle}
+      <SettingsPanel open={showSettings}
         onClose={() => { setShowSettings(false); settingsButton.current?.focus({ preventScroll: true }); }}
-        onClick={event => {
-          if (event.target !== event.currentTarget) return;
-          const rect = event.currentTarget.getBoundingClientRect();
-          if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.currentTarget.close();
-        }}>
-        <header className="settings-heading">
-          <h2><Settings size={17} aria-hidden="true" />{text.settingsTitle}</h2>
-          <button type="button" autoFocus className="close-settings" onClick={() => settingsRef.current?.close()}
-            aria-label={text.closeSettings} title={text.closeSettings}><X size={18} /></button>
-        </header>
-
-        <div className="settings-body">
-          <div className="settings-stats">
-            <span><Clock size={14} />{text.statsDuration}<b><PortalClock onAchievement={triggerAchievement} /></b></span>
-            <span><Flame size={14} />{text.statsLaunches}<b>{playedCount}</b></span>
-            <span><Trophy size={14} />{text.statsAchievements}<b>{unlockedAchievements.length}/{ACHIEVEMENT_IDS.length}</b></span>
-          </div>
-          <div className="language-setting" role="group" aria-label={text.langSelect}>
-            <span>{text.langSelect}</span>
-            <div className="language-options">
-              {LANGUAGES.map(option => (
-                <button key={option.code} lang={option.code} type="button" aria-pressed={lang === option.code}
-                  onClick={() => setLang(option.code)}>{option.label}</button>
-              ))}
-            </div>
-          </div>
-          <label className="setting-toggle">
-            <span>{text.gameDetails}</span>
-            <input type="checkbox" checked={showDetails} onChange={event => setShowDetails(event.target.checked)} />
-          </label>
-          <label className="setting-toggle">
-            <span>{text.devMode}</span>
-            <input type="checkbox" checked={isDevMode} onChange={event => setIsDevMode(event.target.checked)} />
-          </label>
-          <label className="setting-toggle">
-            <span>{text.openInNewTab}</span>
-            <input type="checkbox" checked={openInNewTab} onChange={event => setOpenInNewTab(event.target.checked)} />
-          </label>
-
-          {isDevMode && (
-            <section className="address-list" aria-labelledby="address-heading">
-              <h3 id="address-heading">{text.portConfig}</h3>
-              {GAMES_DATA.filter(game => game.status === 'playable').map(game => {
-                const invalid = !getGameUrl(game);
-                return (
-                  <div key={game.id} className="address-field">
-                    <label htmlFor={`address-${game.id}`}>{getGameDisplayTitle(game, lang)}</label>
-                    <input type="text" id={`address-${game.id}`} placeholder={game.devUrl} autoCapitalize="none"
-                      autoCorrect="off" spellCheck={false} aria-invalid={invalid}
-                      aria-describedby={invalid ? `error-${game.id}` : undefined}
-                      value={customPorts[game.id] ?? ''} onChange={event => handlePortChange(game.id, event.target.value)} />
-                    {invalid && <small id={`error-${game.id}`}>{text.invalidAddress}</small>}
-                  </div>
-                );
-              })}
-            </section>
-          )}
-        </div>
-      </dialog>
+        lang={lang} onLanguage={setLang} dark={theme === 'dark'} toggleTheme={toggleTheme}
+        details={showDetails} onDetails={setShowDetails} newTab={openInNewTab} onNewTab={setOpenInNewTab}
+        developer={isDevMode} onDeveloper={setIsDevMode} addresses={customPorts} onAddress={handlePortChange}
+        duration={<PortalClock onAchievement={triggerAchievement} />} launches={playedCount}
+        achievements={`${unlockedAchievements.length}/${ACHIEVEMENT_IDS.length}`} />
 
     </div>
   );
