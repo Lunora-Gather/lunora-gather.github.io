@@ -2,43 +2,32 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  verify:
     runs-on: macos-15
     timeout-minutes: 15
+    outputs:
+      artifact: ${{ steps.bundle.outputs.name }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: 'npm'
-          
-      - name: Install dependencies
-        run: npm ci
-        
-      - name: Build
-        run: npm run build
+          cache: npm
+      - run: npm ci
+      - run: npm run build
 
       - name: Verify production build in native Safari
         run: |
@@ -52,11 +41,25 @@ jobs:
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ -o /dev/null
           "$python" tests/safari_smoke.py
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+      - id: bundle
+        run: echo "name=github-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
+          name: ${{ steps.bundle.outputs.name }}
 
-      - name: Deploy to GitHub Pages
-        id: deployment
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.verify.outputs.artifact }}
