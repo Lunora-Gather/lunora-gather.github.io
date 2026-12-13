@@ -55,18 +55,27 @@ def verify(driver):
     driver.refresh()
     wait.until(lambda page: page.find_elements(*links))
     assert driver.find_element(By.CSS_SELECTOR, ".portal-shell").get_attribute("data-theme") != old_theme
-    # Exercise the launch handler without depending on another site's uptime.
+    # Exercise navigation through the real HTML game, including cross-origin Back.
     search = driver.find_element(By.CSS_SELECTOR, ".search-input")
     search.send_keys("dirilend")
     wait.until(lambda page: len(page.find_elements(*links)) == 1)
     game = driver.find_element(*links)
     assert game.get_attribute("href") == dirilend
-    driver.execute_script("arguments[0].href = '/art/dirilend.svg'", game)
     game.click()
-    wait.until(lambda page: page.current_url.endswith("/art/dirilend.svg"))
+    wait.until(lambda page: page.current_url == dirilend)
+    wait.until(lambda page: page.find_elements(By.CSS_SELECTOR, ".board"))
     driver.back()
-    wait.until(lambda page: len(page.find_elements(*links)) == 1)
-    assert driver.find_element(By.CSS_SELECTOR, ".search-input").get_attribute("value") == "dirilend"
+    try:
+        wait.until(lambda page: page.current_url == "http://127.0.0.1:4173/" and page.find_elements(*links))
+        state = driver.execute_script("""
+            return { entry: history.state, query: document.querySelector('.search-input')?.value,
+                     count: document.querySelectorAll('a.game-launch-btn').length }
+        """)
+        print("Restored library:", state)
+        assert state["query"] == "dirilend" and state["count"] == 1
+    except Exception:
+        print("After Back:", driver.current_url, driver.title, len(driver.find_elements(*links)))
+        raise
     assert not driver.find_elements(By.CSS_SELECTOR, ".new-mark")
     driver.find_element(By.CSS_SELECTOR, ".clear-search").click()
     assert driver.find_element(By.CSS_SELECTOR, ".play-again").get_attribute("href") == dirilend
