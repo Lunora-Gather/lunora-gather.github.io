@@ -22,12 +22,12 @@ import {
 } from './data/games';
 import { CATEGORIES_MAP, LOCALIZED_TEXTS, type Lang, type LocalizedText } from './data/i18n';
 
+import { useLibrary } from './useLibrary';
 import { GameEntry } from './GameEntry';
 import { developmentUrl, readAddressOverrides } from './data/launch';
 
 type Theme = 'dark' | 'light';
 type AchievementId = 'novice' | 'hardcore' | 'first-step' | 'collector';
-type LibraryView = 'all' | 'favorites' | 'recent';
 
 interface ZymLogoProps {
   size?: number;
@@ -51,6 +51,7 @@ const STORAGE_KEYS = {
   addressOverrides: 'lunora_dev_addresses',
   openInNewTab: 'lunora_open_in_new_tab',
   favorites: 'lunora_favorites',
+  discovered: 'lunora_discovered',
   recentGames: 'lunora_recent_games'
 } as const;
 
@@ -163,13 +164,13 @@ export default function App() {
   const [showNotification, setShowNotification] = useState<AchievementId | null>(null);
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [lang, setLang] = useState<Lang>(getInitialLang);
-  const [searchTerm, setSearchTerm] = useState<string>('');
-  const [activeCategory, setActiveCategory] = useState<string>('全部');
+  const { searchTerm, setSearchTerm, activeCategory, setActiveCategory, libraryView, setLibraryView, remember } = useLibrary();
   const [categoryPointerFocus, setCategoryPointerFocus] = useState(false);
-  const [libraryView, setLibraryView] = useState<LibraryView>('all');
   const [showDetails, setShowDetails] = useState(() => localStorage.getItem(STORAGE_KEYS.gameDetails) === 'true');
   const [favoriteGameIds, setFavoriteGameIds] = useState<string[]>(() => getStoredStringArray(STORAGE_KEYS.favorites));
   const [recentGameIds, setRecentGameIds] = useState<string[]>(() => getStoredStringArray(STORAGE_KEYS.recentGames));
+
+  const [discovered, setDiscovered] = useState(() => getStoredStringArray(STORAGE_KEYS.discovered));
 
   const searchRef = useRef<HTMLInputElement>(null);
   const allGamesButton = useRef<HTMLButtonElement>(null);
@@ -217,7 +218,7 @@ export default function App() {
       return games.sort((a, b) => recentGameIds.indexOf(a.id) - recentGameIds.indexOf(b.id));
     }
 
-    return games;
+    return libraryView === 'all' ? games.sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false)) : games;
   }, [activeCategory, favoriteGameIds, libraryView, recentGameIds, searchTerm]);
 
   const triggerAchievement = useCallback((id: AchievementId) => {
@@ -233,6 +234,13 @@ export default function App() {
     isDevMode ? developmentUrl(game, customPorts[game.id]) : game.prodUrl;
 
   const handlePlayGame = (game: Game) => {
+    remember();
+    const known = getStoredStringArray(STORAGE_KEYS.discovered);
+    if (!known.includes(game.id)) {
+      const next = [...known, game.id];
+      localStorage.setItem(STORAGE_KEYS.discovered, JSON.stringify(next));
+      setDiscovered(next);
+    }
     const previous = getStoredStringArray(STORAGE_KEYS.recentGames);
     const recent = [game.id, ...previous.filter(id => id !== game.id)].slice(0, 6);
     const count = savedCount() + 1;
@@ -287,6 +295,7 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.lang, lang);
     document.documentElement.lang = lang;
+    document.title = 'Lunora · ' + LOCALIZED_TEXTS[lang].directory;
   }, [lang]);
 
   useEffect(() => {
@@ -303,6 +312,7 @@ export default function App() {
 
   useEffect(() => {
     const syncLibrary = () => {
+      setDiscovered(getStoredStringArray(STORAGE_KEYS.discovered));
       setRecentGameIds(getStoredStringArray(STORAGE_KEYS.recentGames));
       setFavoriteGameIds(getStoredStringArray(STORAGE_KEYS.favorites));
       setPlayedCount(savedCount());
@@ -348,6 +358,21 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showSettings]);
 
+  const launchFor = (game: Game): AnchorHTMLAttributes<HTMLAnchorElement> | null => {
+    const href = getGameUrl(game);
+    if (game.status !== 'playable' || !href) return null;
+    return {
+      href,
+      target: openInNewTab ? '_blank' : undefined,
+      rel: 'noopener noreferrer',
+      onClick: () => handlePlayGame(game),
+      onAuxClick: event => { if (event.button === 1) handlePlayGame(game); }
+    };
+  };
+  const browsing = libraryView === 'all' && !hasActiveQueryFilter;
+  const last = browsing && GAMES_DATA.find(game => game.id === recentGameIds[0]);
+  const replay = last && launchFor(last);
+
   const achievement = showNotification && getAchievementCopy(showNotification, text);
 
   return (
@@ -362,29 +387,26 @@ export default function App() {
       <header className="app-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <ZymLogo size={20} color="var(--text-primary)" />
-          <span className="brand-wordmark" style={{ fontSize: 18, letterSpacing: '0.12em', color: 'var(--text-primary)' }}>LUNORA</span>
+          <span className="brand-wordmark">LUNORA</span>
         </div>
 
-        <div className="header-actions" style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <div className="header-stats">
-            <span title={text.statsDuration}>
-              <Clock size={12} aria-hidden="true" />
-              <PortalClock onAchievement={triggerAchievement} />
-            </span>
-            <span title={text.statsLaunches}>
-              <Flame size={12} aria-hidden="true" />
-              {playedCount}
-            </span>
-            <span title={text.statsAchievements}>
-              <Trophy size={12} aria-hidden="true" />
-              {unlockedAchievements.length}/{ACHIEVEMENT_IDS.length}
-            </span>
+        <div className="header-actions">
+          <div className="search-box">
+            <Search size={14} aria-hidden="true" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+            <input ref={searchRef} aria-label={text.searchLabel} enterKeyHint="search" type="text"
+              onKeyDown={event => {
+                if (event.key === 'Escape' && !event.nativeEvent.isComposing) setSearchTerm('');
+              }} value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder={text.searchPlaceholder} className="search-input" />
+            {searchTerm ? (
+              <button className="clear-search" onClick={() => { setSearchTerm(''); searchRef.current?.focus(); }} aria-label={text.clearSearch}>
+                <X size={14} />
+              </button>
+            ) : <span className="search-shortcut">/</span>}
           </div>
-
-          <button onClick={toggleTheme} className="btn btn-secondary" style={{ padding: '6px 10px', borderRadius: 4, display: 'flex' }} aria-label={theme === 'dark' ? text.switchToLight : text.switchToDark} title={theme === 'dark' ? text.switchToLight : text.switchToDark}>
+          <button onClick={toggleTheme} className="btn btn-secondary" aria-label={theme === 'dark' ? text.switchToLight : text.switchToDark} title={theme === 'dark' ? text.switchToLight : text.switchToDark}>
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
           </button>
-          <button ref={settingsButton} aria-haspopup="dialog" aria-label={text.settingsTitle} onClick={() => setShowSettings(true)} className="btn btn-secondary" style={{ padding: '6px 10px', borderRadius: 4 }} title={text.settingsTitle}>
+          <button ref={settingsButton} aria-haspopup="dialog" aria-label={text.settingsTitle} onClick={() => setShowSettings(true)} className="btn btn-secondary" title={text.settingsTitle}>
             <Settings size={15} />
           </button>
         </div>
@@ -393,6 +415,12 @@ export default function App() {
       <main className="catalog" id="games-lobby" aria-labelledby="lobby-heading">
         <div className="catalog-masthead">
           <h1 id="lobby-heading">{text.directory}</h1>
+          {last && replay && (
+            <a {...replay} className="play-again" title={getGameDisplayTitle(last, lang)} aria-label={text.again + " " + getGameDisplayTitle(last, lang)}>
+              <History size={14} aria-hidden="true" />
+              {text.again} <strong>{last.compactTitle?.[lang] ?? getGameDisplayTitle(last, lang)}</strong>
+            </a>
+          )}
           {isDevMode && <span className="dev-badge">DEV</span>}
         </div>
 
@@ -409,18 +437,6 @@ export default function App() {
               <History size={12} />
               {text.recentGames} {recentGameIds.length > 0 && <span className="pill-count">{recentGameIds.length}</span>}
             </button>
-          </div>
-          <div className="search-box">
-            <Search size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-            <input ref={searchRef} aria-label={text.searchLabel} enterKeyHint="search" type="text"
-              onKeyDown={event => {
-                if (event.key === 'Escape' && !event.nativeEvent.isComposing) setSearchTerm('');
-              }} value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder={text.searchPlaceholder} className="search-input" />
-            {searchTerm ? (
-              <button className="clear-search" onClick={() => { setSearchTerm(''); searchRef.current?.focus(); }} aria-label={text.clearSearch}>
-                <X size={14} />
-              </button>
-            ) : <span className="search-shortcut">/</span>}
           </div>
           <div className="category-picker">
             <select className="category-select" aria-label={text.categoryLabel} value={activeCategory}
@@ -444,22 +460,13 @@ export default function App() {
             <button onClick={resetLibraryFilters} className="btn btn-secondary" style={{ marginTop: 16, fontSize: 12.5, padding: '6px 12px', borderRadius: 4 }}>{hasActiveQueryFilter ? text.resetFilters : text.libraryAll}</button>
           </div>
         ) : (
-          <div className="game-grid">
-            {filteredGames.map(game => {
-              const href = getGameUrl(game);
-              const launch: AnchorHTMLAttributes<HTMLAnchorElement> | null = game.status === 'playable' && href ? {
-                href,
-                target: openInNewTab ? '_blank' : undefined,
-                rel: 'noopener noreferrer',
-                onClick: () => handlePlayGame(game),
-                onAuxClick: event => { if (event.button === 1) handlePlayGame(game); }
-              } : null;
-              return (
-                <GameEntry key={game.id} game={game} lang={lang} text={text} launch={launch}
-                  favorite={favoriteGameIds.includes(game.id)} onFavorite={() => toggleFavorite(game.id)}
-                  showDetails={showDetails} />
-              );
-            })}
+          <div className="game-grid" data-showcase={browsing && !showDetails && filteredGames.length % 3 === 2}>
+            {filteredGames.map(game => (
+              <GameEntry key={game.id} game={game} lang={lang} text={text} launch={launchFor(game)}
+                fresh={!!game.featured && !discovered.includes(game.id)}
+                favorite={favoriteGameIds.includes(game.id)} onFavorite={() => toggleFavorite(game.id)}
+                showDetails={showDetails} />
+            ))}
           </div>
         )}
         <footer className="catalog-footer">
@@ -467,64 +474,67 @@ export default function App() {
         </footer>
       </main>
 
-      {showSettings && (
-        <dialog ref={settingsRef} className="glass settings-panel" aria-label={text.settingsTitle}
-          onClose={() => { setShowSettings(false); settingsButton.current?.focus({ preventScroll: true }); }}
-          onClick={event => {
-            if (event.target !== event.currentTarget) return;
-            const rect = event.currentTarget.getBoundingClientRect();
-            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.currentTarget.close();
-          }}>
-          <header className="settings-heading">
-            <h2><Settings size={17} aria-hidden="true" />{text.settingsTitle}</h2>
-            <button type="button" autoFocus className="close-settings" onClick={() => settingsRef.current?.close()}
-              aria-label={text.closeSettings} title={text.closeSettings}><X size={18} /></button>
-          </header>
+      <dialog ref={settingsRef} className="glass settings-panel" aria-label={text.settingsTitle}
+        onClose={() => { setShowSettings(false); settingsButton.current?.focus({ preventScroll: true }); }}
+        onClick={event => {
+          if (event.target !== event.currentTarget) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.currentTarget.close();
+        }}>
+        <header className="settings-heading">
+          <h2><Settings size={17} aria-hidden="true" />{text.settingsTitle}</h2>
+          <button type="button" autoFocus className="close-settings" onClick={() => settingsRef.current?.close()}
+            aria-label={text.closeSettings} title={text.closeSettings}><X size={18} /></button>
+        </header>
 
-          <div className="settings-body">
-            <div className="language-setting" role="group" aria-label={text.langSelect}>
-              <span>{text.langSelect}</span>
-              <div className="language-options">
-                {LANGUAGES.map(option => (
-                  <button key={option.code} lang={option.code} type="button" aria-pressed={lang === option.code}
-                    onClick={() => setLang(option.code)}>{option.label}</button>
-                ))}
-              </div>
-            </div>
-            <label className="setting-toggle">
-              <span>{text.gameDetails}</span>
-              <input type="checkbox" checked={showDetails} onChange={event => setShowDetails(event.target.checked)} />
-            </label>
-            <label className="setting-toggle">
-              <span>{text.devMode}</span>
-              <input type="checkbox" checked={isDevMode} onChange={event => setIsDevMode(event.target.checked)} />
-            </label>
-            <label className="setting-toggle">
-              <span>{text.openInNewTab}</span>
-              <input type="checkbox" checked={openInNewTab} onChange={event => setOpenInNewTab(event.target.checked)} />
-            </label>
-
-            {isDevMode && (
-              <section className="address-list" aria-labelledby="address-heading">
-                <h3 id="address-heading">{text.portConfig}</h3>
-                {GAMES_DATA.filter(game => game.status === 'playable').map(game => {
-                  const invalid = !getGameUrl(game);
-                  return (
-                    <div key={game.id} className="address-field">
-                      <label htmlFor={`address-${game.id}`}>{getGameDisplayTitle(game, lang)}</label>
-                      <input type="text" id={`address-${game.id}`} placeholder={game.devUrl} autoCapitalize="none"
-                        autoCorrect="off" spellCheck={false} aria-invalid={invalid}
-                        aria-describedby={invalid ? `error-${game.id}` : undefined}
-                        value={customPorts[game.id] ?? ''} onChange={event => handlePortChange(game.id, event.target.value)} />
-                      {invalid && <small id={`error-${game.id}`}>{text.invalidAddress}</small>}
-                    </div>
-                  );
-                })}
-              </section>
-            )}
+        <div className="settings-body">
+          <div className="settings-stats">
+            <span><Clock size={14} />{text.statsDuration}<b><PortalClock onAchievement={triggerAchievement} /></b></span>
+            <span><Flame size={14} />{text.statsLaunches}<b>{playedCount}</b></span>
+            <span><Trophy size={14} />{text.statsAchievements}<b>{unlockedAchievements.length}/{ACHIEVEMENT_IDS.length}</b></span>
           </div>
-        </dialog>
-      )}
+          <div className="language-setting" role="group" aria-label={text.langSelect}>
+            <span>{text.langSelect}</span>
+            <div className="language-options">
+              {LANGUAGES.map(option => (
+                <button key={option.code} lang={option.code} type="button" aria-pressed={lang === option.code}
+                  onClick={() => setLang(option.code)}>{option.label}</button>
+              ))}
+            </div>
+          </div>
+          <label className="setting-toggle">
+            <span>{text.gameDetails}</span>
+            <input type="checkbox" checked={showDetails} onChange={event => setShowDetails(event.target.checked)} />
+          </label>
+          <label className="setting-toggle">
+            <span>{text.devMode}</span>
+            <input type="checkbox" checked={isDevMode} onChange={event => setIsDevMode(event.target.checked)} />
+          </label>
+          <label className="setting-toggle">
+            <span>{text.openInNewTab}</span>
+            <input type="checkbox" checked={openInNewTab} onChange={event => setOpenInNewTab(event.target.checked)} />
+          </label>
+
+          {isDevMode && (
+            <section className="address-list" aria-labelledby="address-heading">
+              <h3 id="address-heading">{text.portConfig}</h3>
+              {GAMES_DATA.filter(game => game.status === 'playable').map(game => {
+                const invalid = !getGameUrl(game);
+                return (
+                  <div key={game.id} className="address-field">
+                    <label htmlFor={`address-${game.id}`}>{getGameDisplayTitle(game, lang)}</label>
+                    <input type="text" id={`address-${game.id}`} placeholder={game.devUrl} autoCapitalize="none"
+                      autoCorrect="off" spellCheck={false} aria-invalid={invalid}
+                      aria-describedby={invalid ? `error-${game.id}` : undefined}
+                      value={customPorts[game.id] ?? ''} onChange={event => handlePortChange(game.id, event.target.value)} />
+                    {invalid && <small id={`error-${game.id}`}>{text.invalidAddress}</small>}
+                  </div>
+                );
+              })}
+            </section>
+          )}
+        </div>
+      </dialog>
 
     </div>
   );

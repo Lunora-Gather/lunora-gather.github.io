@@ -4,8 +4,11 @@ export type GameStatus = 'playable' | 'coming-soon';
 
 export interface Game {
   id: string;
+  art: number | { emblem: string; scene: string };
+  featured?: boolean;
   hook: Record<Lang, string>;
   title: string;
+  compactTitle?: Record<Lang, string>;
   chineseTitle?: string;
   chineseTitleTraditional?: string;
   category: string;
@@ -23,7 +26,28 @@ export interface Game {
 
 export const GAMES_DATA: Game[] = [
   {
+    id: 'Dirilend',
+    featured: true,
+    art: { emblem: '/art/dirilend.svg', scene: '/art/crossing.svg' },
+    hook: { 'zh-CN': '借出方向键过桥', 'zh-TW': '借出方向鍵過橋', en: 'Lend a key to ride' },
+    title: 'Dirilend',
+    chineseTitle: '借向而行',
+    chineseTitleTraditional: '借向而行',
+    category: '经典解谜',
+    categoryEn: 'Puzzle',
+    difficulty: 3,
+    description: '四枚方向键，和托盘共用。借出一枚，让托盘载你穿过虚空，再带齐四枚键走进出口。共 36 关，另有每日挑战。',
+    descriptionTraditional: '四枚方向鍵，和托盤共用。借出一枚，讓托盤載你穿過虛空，再帶齊四枚鍵走進出口。共 36 關，另有每日挑戰。',
+    descriptionEn: 'Share four direction keys with moving platforms. Ride across the void and reclaim every key before you exit. Includes 36 puzzles and a daily challenge.',
+    tech: ['React', 'TypeScript', 'Web Workers'],
+    prodUrl: 'https://lunora-gather.github.io/Dirilend/',
+    devUrl: 'http://127.0.0.1:5173/',
+    accentColor: '#43d8fa',
+    status: 'playable'
+  },
+  {
     id: 'summit-spark',
+    art: 0,
     hook: { 'zh-CN': '攀墙刷新通关纪录', 'zh-TW': '攀牆刷新通關紀錄', en: 'Race the clock' },
     title: 'Summit Spark',
     chineseTitle: '山巅微光',
@@ -42,6 +66,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'YunShenChu',
+    art: 1,
     hook: { 'zh-CN': '追踪云端异常信号', 'zh-TW': '追蹤雲端異常訊號', en: 'Trace signals' },
     title: 'The Deep Cloud',
     chineseTitle: '云深处',
@@ -60,6 +85,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'astra-voxel-ark',
+    art: 2,
     hook: { 'zh-CN': '用方块搭建浮岛', 'zh-TW': '用方塊搭建浮島', en: 'Build sky islands' },
     title: 'Astra Voxel Ark',
     chineseTitle: '星野方舟',
@@ -78,6 +104,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'sudoku-game',
+    art: 3,
     hook: { 'zh-CN': '推算每格的数字', 'zh-TW': '推算每格的數字', en: 'Solve the grid' },
     title: 'sudoku',
     chineseTitle: '数独',
@@ -96,6 +123,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'minesweeper-game',
+    art: 4,
     hook: { 'zh-CN': '根据数字标出地雷', 'zh-TW': '根據數字標出地雷', en: 'Mark the mines' },
     title: 'minesweeper',
     chineseTitle: '扫雷',
@@ -114,6 +142,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'crateveil',
+    art: 5,
     hook: { 'zh-CN': '把箱子推到目标格', 'zh-TW': '把箱子推到目標格', en: 'Line up crates' },
     title: 'crateveil',
     chineseTitle: '推箱子',
@@ -132,6 +161,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: '2048',
+    art: 6,
     hook: { 'zh-CN': '滑动合并相同数字', 'zh-TW': '滑動合併相同數字', en: 'Merge tiles' },
     title: '2048',
     category: '经典解谜',
@@ -148,6 +178,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'LastArchive',
+    art: 7,
     hook: { 'zh-CN': '经营末日避难所', 'zh-TW': '經營末日避難所', en: 'Run a shelter' },
     title: 'Last Archive',
     chineseTitle: '最后档案城',
@@ -166,6 +197,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'Praesidium',
+    art: 8,
     hook: { 'zh-CN': '建造防御塔迎敌', 'zh-TW': '建造防禦塔迎敵', en: 'Repel waves' },
     title: 'Praesidium',
     chineseTitle: '守望',
@@ -184,6 +216,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'Imperium-Aeternum',
+    art: 9,
     hook: { 'zh-CN': '颁布法令治理帝国', 'zh-TW': '頒布法令治理帝國', en: 'Rule an empire' },
     title: 'Imperium Aeternum',
     chineseTitle: '永恒帝国',
@@ -202,6 +235,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'LionCityWhispers',
+    art: 10,
     hook: { 'zh-CN': '寻回并修复文物', 'zh-TW': '尋回並修復文物', en: 'Restore relics' },
     title: 'Lion City Whispers',
     chineseTitle: '狮城秘语',
@@ -220,8 +254,10 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'echo-string-genesis-prototype',
+    art: 11,
     hook: { 'zh-CN': '组合词缀触发反应', 'zh-TW': '組合詞綴觸發反應', en: 'Combine affixes' },
     title: 'Echo-String: Genesis Prototype',
+    compactTitle: { 'zh-CN': '语弦生态', 'zh-TW': '語弦生態', en: 'Echo-String' },
     chineseTitle: '语弦生态：断句庭院',
     chineseTitleTraditional: '語弦生態：斷句庭院',
     category: '语义解谜',
@@ -238,6 +274,7 @@ export const GAMES_DATA: Game[] = [
   },
   {
     id: 'Overlogic',
+    art: 12,
     hook: { 'zh-CN': '写规则指挥机器人', 'zh-TW': '寫規則指揮機器人', en: 'Code a battle bot' },
     title: 'Overlogic',
     chineseTitle: 'Overlogic',
@@ -268,7 +305,16 @@ function isWebAddress(address: string): boolean {
 const validateGameCatalog = (games: Game[]) => {
   const ids = new Set<string>();
 
+  const destinations = new Set<string>();
+  if (games.filter(game => game.featured).length > 1) throw new Error('Only one game can be featured');
   games.forEach(game => {
+    if (typeof game.art === 'number' && (!Number.isInteger(game.art) || game.art < 0 || game.art >= 16)) {
+      throw new Error(`Invalid atlas cell: ${game.id}`);
+    }
+    if (game.status === 'playable') {
+      if (destinations.has(game.prodUrl)) throw new Error(`Duplicate destination: ${game.prodUrl}`);
+      destinations.add(game.prodUrl);
+    }
     if (!game.id.trim()) throw new Error('Missing game id');
     if (ids.has(game.id)) throw new Error(`Duplicate game id: ${game.id}`);
     ids.add(game.id);

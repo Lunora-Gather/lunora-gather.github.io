@@ -16,8 +16,9 @@ export const CATEGORIES_MAP: Record<string, Record<Lang, string>> = {
 export const LOCALIZED_TEXTS = {
   'zh-CN': {
     directory: '月下漫游',
+    again: '再玩',
     gameDetails: '显示游戏详情',
-    statsDuration: '时长',
+    statsDuration: '大厅停留',
     statsLaunches: '启动',
     statsAchievements: '成就',
     settingsTitle: '设置',
@@ -62,8 +63,9 @@ export const LOCALIZED_TEXTS = {
   },
   'zh-TW': {
     directory: '月下漫遊',
+    again: '再玩',
     gameDetails: '顯示遊戲詳情',
-    statsDuration: '時長',
+    statsDuration: '大廳停留',
     statsLaunches: '啟動',
     statsAchievements: '成就',
     settingsTitle: '設定',
@@ -108,8 +110,9 @@ export const LOCALIZED_TEXTS = {
   },
   en: {
     directory: 'Moonlit Arcade',
+    again: 'Play again',
     gameDetails: 'Show game details',
-    statsDuration: 'Duration',
+    statsDuration: 'In lobby',
     statsLaunches: 'Launches',
     statsAchievements: 'Trophies',
     settingsTitle: 'Settings',
@@ -133,7 +136,7 @@ export const LOCALIZED_TEXTS = {
     noRecentGames: 'No recently launched games yet.',
     filteredCount: (filtered: number, total: number) => filtered === total ? `${total} games` : `${filtered} of ${total} games`,
     searchLabel: 'Search by game, genre or technology',
-    searchPlaceholder: 'Search games',
+    searchPlaceholder: 'Search',
     noGamesFound: 'No games found matching the current criteria.',
     resetFilters: 'Reset Filters',
     difficulty: 'Difficulty',

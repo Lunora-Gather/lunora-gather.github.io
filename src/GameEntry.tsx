@@ -1,15 +1,7 @@
 import type { AnchorHTMLAttributes, CSSProperties } from 'react';
-import { ArrowRight, ArrowUpRight, Gamepad2, Heart } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Heart } from 'lucide-react';
 import { getGameDisplayTitle, getGameOriginalTitle, type Game } from './data/games';
 import { CATEGORIES_MAP, type Lang, type LocalizedText } from './data/i18n';
-
-// The emblem and scene atlases use the same four-column layout.
-const emblemCells: Record<string, number | undefined> = {
-  'summit-spark': 0, YunShenChu: 1, 'astra-voxel-ark': 2, 'sudoku-game': 3,
-  'minesweeper-game': 4, crateveil: 5, '2048': 6, LastArchive: 7,
-  Praesidium: 8, 'Imperium-Aeternum': 9, LionCityWhispers: 10,
-  'echo-string-genesis-prototype': 11, Overlogic: 12
-};
 
 interface GameEntryProps {
   game: Game;
@@ -17,12 +9,14 @@ interface GameEntryProps {
   text: LocalizedText;
   launch: AnchorHTMLAttributes<HTMLAnchorElement> | null;
   favorite: boolean;
+  fresh: boolean;
   onFavorite: () => void;
   showDetails: boolean;
 }
 
-export function GameEntry({ game, lang, text, launch, favorite, onFavorite, showDetails }: GameEntryProps) {
+export function GameEntry({ game, lang, text, launch, favorite, fresh, onFavorite, showDetails }: GameEntryProps) {
   const title = getGameDisplayTitle(game, lang);
+  const compact = game.compactTitle?.[lang];
   const originalTitle = getGameOriginalTitle(game, lang);
   const titleId = `title-${game.id}`;
   const category = CATEGORIES_MAP[game.category]?.[lang] ?? (lang === 'en' ? game.categoryEn : game.category);
@@ -30,21 +24,22 @@ export function GameEntry({ game, lang, text, launch, favorite, onFavorite, show
   const difficulty = game.difficulty <= 2 ? text.difficultyRelaxed : game.difficulty === 3 ? text.difficultyStandard : text.difficultyChallenge;
   const favoriteLabel = favorite ? text.removeFavorite : text.addFavorite;
   const playable = game.status === 'playable' && launch?.href;
-  const cell = emblemCells[game.id];
-  const artStyle = {
+  const { art } = game;
+  const artStyle: CSSProperties & Record<`--${string}`, string> = {
     '--game-accent': game.accentColor,
-    '--art-position': cell === undefined ? undefined : `${cell % 4 * 100 / 3}% ${Math.floor(cell / 4) * 100 / 3}%`
-  } as CSSProperties;
+    ...(typeof art === 'number'
+      ? { '--art-position': `${art % 4 * 100 / 3}% ${Math.floor(art / 4) * 100 / 3}%` }
+      : { '--emblem': `url("${art.emblem}")`, '--scene': `url("${art.scene}")` })
+  };
   const LaunchArrow = launch?.target === '_blank' ? ArrowUpRight : ArrowRight;
   const label = (
     <>
-      {cell === undefined ? (
-        <span className="game-mark" aria-hidden="true"><Gamepad2 size={20} /></span>
-      ) : (
-        <span className="game-mark game-print" aria-hidden="true" />
-      )}
+      <span className="game-mark" aria-hidden="true" />
       <span className="game-label">
-        <strong className="game-name" id={titleId}>{title}</strong>
+        <strong className="game-name" id={titleId}>
+          {compact ? <><span className="long-title">{title}</span><span className="compact-title">{compact}</span></> : title}
+          {fresh && <span className="new-mark" lang="en">New</span>}
+        </strong>
         <span className="game-hint" id={`hint-${game.id}`}>{game.hook[lang]}</span>
         {!playable && <span className="game-status">{game.status === 'coming-soon' ? text.comingSoon : text.invalidAddress}</span>}
       </span>
@@ -52,8 +47,8 @@ export function GameEntry({ game, lang, text, launch, favorite, onFavorite, show
   );
 
   return (
-    <article className="game-card" aria-labelledby={titleId} style={artStyle}>
-      {cell !== undefined && <span className="game-scene" aria-hidden="true" />}
+    <article className="game-card" data-featured={game.featured} data-art={typeof art === 'number' ? 'atlas' : 'custom'} aria-labelledby={titleId} style={artStyle}>
+      <span className="game-scene" aria-hidden="true" />
       {playable ? (
         <a {...launch} className="game-launch-btn" aria-label={`${title} · ${text.playNow}`} aria-describedby={`hint-${game.id}`}>
           {label}

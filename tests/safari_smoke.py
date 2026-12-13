@@ -17,6 +17,11 @@ def verify(driver):
     urls = [entry.get_attribute("href") for entry in entries]
     assert len(urls) == len(set(urls)) and all(url.startswith("https://") for url in urls)
 
+    dirilend = "https://lunora-gather.github.io/Dirilend/"
+    assert dirilend in urls
+    featured = driver.find_elements(By.CSS_SELECTOR, "[data-featured=true]")
+    if featured:
+        assert featured[0].find_element(By.CSS_SELECTOR, ".new-mark").is_displayed()
     assert driver.find_element(By.ID, "lobby-heading").text == "月下漫游"
     picker = driver.find_element(By.CSS_SELECTOR, ".category-select")
     genre = Select(picker)
@@ -50,7 +55,24 @@ def verify(driver):
     driver.refresh()
     wait.until(lambda page: page.find_elements(*links))
     assert driver.find_element(By.CSS_SELECTOR, ".portal-shell").get_attribute("data-theme") != old_theme
-    print(f"Safari {driver.capabilities['browserVersion']}: {len(entries)} game links, search, favorites and theme passed")
+    # Exercise the launch handler without depending on another site's uptime.
+    search = driver.find_element(By.CSS_SELECTOR, ".search-input")
+    search.send_keys("dirilend")
+    wait.until(lambda page: len(page.find_elements(*links)) == 1)
+    game = driver.find_element(*links)
+    assert game.get_attribute("href") == dirilend
+    driver.execute_script("arguments[0].href = '/art/dirilend.svg'", game)
+    game.click()
+    wait.until(lambda page: page.current_url.endswith("/art/dirilend.svg"))
+    driver.back()
+    wait.until(lambda page: len(page.find_elements(*links)) == 1)
+    assert driver.find_element(By.CSS_SELECTOR, ".search-input").get_attribute("value") == "dirilend"
+    assert not driver.find_elements(By.CSS_SELECTOR, ".new-mark")
+    driver.find_element(By.CSS_SELECTOR, ".clear-search").click()
+    assert driver.find_element(By.CSS_SELECTOR, ".play-again").get_attribute("href") == dirilend
+    driver.find_element(By.CSS_SELECTOR, ".header-actions [aria-haspopup]").click()
+    wait.until(lambda page: page.find_element(By.CSS_SELECTOR, "dialog[open] .settings-stats").is_displayed())
+    print(f"Safari {driver.capabilities['browserVersion']}: {len(entries)} game links, search, favorites, theme, history, replay link and stats passed")
 
 
 if __name__ == "__main__":
