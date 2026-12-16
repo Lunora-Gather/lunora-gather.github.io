@@ -89,6 +89,14 @@ def verify(driver):
             && Math.abs(left + right - innerWidth) < 20
             && Math.abs(top + bottom - innerHeight) < 20;
     """))
+    # Check the native tap overlay separately from keyboard focus styling.
+    assert driver.execute_script("""
+        if (!CSS.supports('-webkit-tap-highlight-color', 'transparent')) return true;
+        const targets = document.querySelectorAll('a, button, input, select, label, .game-name, .setting-toggle span');
+        return [...targets].every(el =>
+            ['transparent', 'rgba(0, 0, 0, 0)'].includes(getComputedStyle(el).webkitTapHighlightColor)
+        );
+    """)
     languages = driver.find_elements(By.CSS_SELECTOR, ".language-options button")
     languages[2].click()
     wait.until(lambda page: page.find_element(By.ID, "settings-title").text == "Settings")

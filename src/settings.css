@@ -219,6 +219,7 @@
 }
 .setting-toggle input:checked { background-color: var(--switch); }
 .setting-toggle input:checked::after { transform: translateX(19px); }
+.language-options button:active, .address-link:active { opacity: .7; }
 .setting-toggle:active input::after, .sheet-action:active::before { scale: .92; }
 .settings-stats {
   display: grid;
